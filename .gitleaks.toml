@@ -1,0 +1,15 @@
+title = "accountai gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fixed encryption keys used only by the automated test suites"
+targetRules = ["generic-api-key"]
+paths = [
+  '''^playwright\.config\.ts$''',
+  '''^test/setup\.ts$''',
+  '''^e2e/access-types\.spec\.ts$''',
+  '''^src/lib/backup/dbValidation\.test\.ts$''',
+  '''^src/lib/backup/importService\.test\.ts$''',
+]

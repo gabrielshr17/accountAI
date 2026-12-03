@@ -1,0 +1,22 @@
+node_modules
+.next
+data
+.env
+.env.local
+next-env.d.ts
+tsconfig.tsbuildinfo
+.e2e-data
+playwright-report
+test-results
+backups
+
+*.p12
+*.pfx
+
+AGENTS.md
+CLAUDE.md
+
+# Beads / Dolt files (added by bd init)
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*

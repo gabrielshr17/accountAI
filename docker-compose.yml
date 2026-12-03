@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    image: accountai:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:3000:3000"
+    volumes:
+      - accountai-data:/app/data
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  accountai-data:
+  caddy-data:
+  caddy-config:

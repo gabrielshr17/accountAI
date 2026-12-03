@@ -1,0 +1,18 @@
+{$DOMAIN:localhost} {
+	encode gzip
+	@files path /api/files/*
+	@notfiles not path /api/files/*
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+	}
+	header @files {
+		X-Frame-Options "SAMEORIGIN"
+		Content-Security-Policy "frame-ancestors 'self'"
+	}
+	header @notfiles {
+		X-Frame-Options "DENY"
+	}
+	reverse_proxy web:3000
+}

@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: accountai
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    autoDeploy: true
+    disk:
+      name: accountai-data
+      mountPath: /app/data
+      sizeGB: 5
+    envVars:
+      - key: ACCOUNTAI_DATA_DIR
+        value: /app/data
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SEED_DEMO_DATA
+        value: "false"
+      - key: ACCOUNTAI_REQUIRE_PERSISTENT_DISK
+        value: "true"
+      - key: APP_USER
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: APP_USER_NAME
+        sync: false
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      - key: CARD_EXTRACTION_API_KEY
+        sync: false
+      - key: CARD_EXTRACTION_BASE_URL
+        value: https://openrouter.ai/api/v1
+      - key: CARD_EXTRACTION_FALLBACK_API_KEY
+        sync: false
+      - key: CARD_EXTRACTION_FALLBACK_BASE_URL
+        value: https://integrate.api.nvidia.com/v1
+      - key: CARD_EXTRACTION_FALLBACK_MODEL
+        value: meta/llama-3.2-90b-vision-instruct
+      - key: CARD_EXTRACTION_ENABLED
+        value: "true"
+      - key: CARD_EXTRACTION_MODEL
+        value: google/gemini-2.5-flash

@@ -1,0 +1,12 @@
+.next
+node_modules
+data
+.e2e-data
+package-lock.json
+playwright-report
+test-results
+DESIGN_GUIDELINE.md
+PROMPT_BUILD_APP.md
+prompt.txt
+design.pen
+exports
