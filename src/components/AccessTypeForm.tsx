@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2, TriangleAlert } from "lucide-react";
 import {
   FIELD_KINDS,
   MAX_FIELDS,
@@ -27,7 +27,8 @@ interface Props {
 function FieldError({ message, id }: { message: string | undefined; id: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="mt-1 text-[11px] text-bad">
+    <p id={id} role="alert" className="mt-1 flex items-start gap-1 text-[11px] text-bad">
+      <TriangleAlert size={12} className="mt-px shrink-0" aria-hidden="true" />
       {message}
     </p>
   );
@@ -81,14 +82,14 @@ export function AccessTypeForm({ type, saving, serverError, onSubmit, onCancel }
         <div>
           <label>
             <span className="label">Nombre</span>
-            <input className="field" value={state.name} onChange={(e) => changeName(e.target.value)} aria-invalid={errors.name ? true : undefined} />
+            <input className="field" value={state.name} onChange={(e) => changeName(e.target.value)} aria-invalid={errors.name ? true : undefined} aria-describedby={errors.name ? "err-name" : undefined} />
           </label>
           <FieldError id="err-name" message={errors.name} />
         </div>
         <div>
           <label>
             <span className="label">Nombre corto</span>
-            <input className="field" value={state.shortName} onChange={(e) => patch({ shortName: e.target.value })} aria-invalid={errors.shortName ? true : undefined} />
+            <input className="field" value={state.shortName} onChange={(e) => patch({ shortName: e.target.value })} aria-invalid={errors.shortName ? true : undefined} aria-describedby={errors.shortName ? "err-short" : undefined} />
           </label>
           <FieldError id="err-short" message={errors.shortName} />
         </div>
@@ -104,6 +105,7 @@ export function AccessTypeForm({ type, saving, serverError, onSubmit, onCancel }
                 patch({ slug: e.target.value });
               }}
               aria-invalid={errors.slug ? true : undefined}
+              aria-describedby={errors.slug ? "err-slug" : undefined}
             />
           </label>
           <FieldError id="err-slug" message={errors.slug} />
@@ -111,7 +113,7 @@ export function AccessTypeForm({ type, saving, serverError, onSubmit, onCancel }
         <div>
           <label>
             <span className="label">URL del portal</span>
-            <input className="field" inputMode="url" value={state.url} onChange={(e) => patch({ url: e.target.value })} aria-invalid={errors.url ? true : undefined} />
+            <input className="field" inputMode="url" value={state.url} onChange={(e) => patch({ url: e.target.value })} aria-invalid={errors.url ? true : undefined} aria-describedby={errors.url ? "err-url" : undefined} />
           </label>
           <FieldError id="err-url" message={errors.url} />
         </div>
@@ -131,6 +133,7 @@ export function AccessTypeForm({ type, saving, serverError, onSubmit, onCancel }
               value={state.sortOrder}
               onChange={(e) => patch({ sortOrder: e.target.value })}
               aria-invalid={errors.sortOrder ? true : undefined}
+              aria-describedby={errors.sortOrder ? "err-order" : undefined}
             />
           </label>
           <FieldError id="err-order" message={errors.sortOrder} />
@@ -148,7 +151,7 @@ export function AccessTypeForm({ type, saving, serverError, onSubmit, onCancel }
           {state.fields.length === 0 && <p className="text-xs text-muted">Aún no hay campos. Agregue al menos uno para que se pueda guardar información.</p>}
           <ul className="flex flex-col gap-2">
             {state.fields.map((field, index) => (
-              <li key={index} aria-label={`Campo ${index + 1}`} className="flex flex-col gap-2 rounded-md bg-surface p-3">
+              <li key={index} className="flex flex-col gap-2 rounded-md bg-surface p-3">
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <label>
@@ -159,6 +162,7 @@ export function AccessTypeForm({ type, saving, serverError, onSubmit, onCancel }
                         value={field.label}
                         onChange={(e) => changeLabel(index, e.target.value)}
                         aria-invalid={errors[`fields.${index}.label`] ? true : undefined}
+                        aria-describedby={errors[`fields.${index}.label`] ? `err-label-${index}` : undefined}
                       />
                     </label>
                     <FieldError id={`err-label-${index}`} message={errors[`fields.${index}.label`]} />
@@ -173,6 +177,7 @@ export function AccessTypeForm({ type, saving, serverError, onSubmit, onCancel }
                         disabled={lockedKeys.has(field.key)}
                         onChange={(e) => updateField(index, { key: e.target.value })}
                         aria-invalid={errors[`fields.${index}.key`] ? true : undefined}
+                        aria-describedby={errors[`fields.${index}.key`] ? `err-key-${index}` : undefined}
                       />
                     </label>
                     <FieldError id={`err-key-${index}`} message={errors[`fields.${index}.key`]} />

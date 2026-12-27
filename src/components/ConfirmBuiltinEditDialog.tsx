@@ -68,7 +68,7 @@ export function ConfirmBuiltinEditDialog({ typeName, changes, busy, error, notic
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-builtin-title"
-        className="flex max-h-[92vh] w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[10px] bg-card p-5"
+        className="flex max-h-[92vh] w-full max-w-sm flex-col gap-3 overflow-y-auto rounded-[10px] bg-card p-5"
       >
         <h2 id="confirm-builtin-title" className="section-bar">
           Confirmar cambios en {typeName}
