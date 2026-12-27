@@ -267,6 +267,10 @@ class Layout {
     const tallest = Math.max(...prepared.map((p) => p.lines.length));
     const usable = PAGE_HEIGHT - MARGIN_TOP - CONTENT_BOTTOM;
     const full = 14 + tallest * 15 + 8;
+    if (fields.length > 1 && full > usable) {
+      for (const field of fields) this.fieldRow([field]);
+      return;
+    }
     if (full <= usable) this.ensure(full);
     else this.ensure(14 + 15 + 8);
     let endY = this.y;
@@ -325,7 +329,7 @@ class Layout {
   }
 
   accessBlock(access: PdfAccess): void {
-    this.ensure(30 + 40);
+    this.ensure(this.bandHeight() + 12 + 30 + 60);
     this.drawBand();
     this.markAccess();
     this.section("Accesos", 60);
@@ -361,9 +365,17 @@ class Layout {
     this.rule(this.y + 3);
   }
 
+  private bandLines(): string[] {
+    return wrapText(CONFIDENTIAL_TEXT, this.fonts.bold, 9, CONTENT_WIDTH - 16);
+  }
+
+  private bandHeight(): number {
+    return this.bandLines().length * 12 + 10;
+  }
+
   private drawBand(): void {
-    const lines = wrapText(CONFIDENTIAL_TEXT, this.fonts.bold, 9, CONTENT_WIDTH - 16);
-    const height = lines.length * 12 + 10;
+    const lines = this.bandLines();
+    const height = this.bandHeight();
     this.ensure(height + 12);
     this.rect(MARGIN_X, this.y - height, CONTENT_WIDTH, height, COLORS.warn);
     lines.forEach((line, index) => this.text(line, MARGIN_X + 8, this.y - 13 - index * 12, 9, this.fonts.bold, COLORS.white));

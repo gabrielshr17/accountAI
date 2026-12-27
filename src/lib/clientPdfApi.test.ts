@@ -32,6 +32,14 @@ describe("getClientForPdf", () => {
     expect(getClient(id).lastOpenedAt).toBe(before);
   });
 
+  it("does not read or decrypt the stored credentials when access is not requested", () => {
+    const id = newClient();
+    getDb().prepare("UPDATE clients SET credentials = ? WHERE id = ?").run("not-decryptable", id);
+    const user = newUser({ allClients: true });
+    expect(getClientForPdf(user, id, false).credentials).toBeNull();
+    expect(() => getClientForPdf(user, id, true)).toThrow();
+  });
+
   it("returns decrypted credentials only when access is requested and permitted", () => {
     const id = newClient();
     const user = newUser({ allClients: true });

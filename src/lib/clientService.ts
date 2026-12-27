@@ -92,13 +92,13 @@ function mergeCustom(kept: Record<string, Record<string, string>>, incoming: Rec
   return merged;
 }
 
-function toStored(row: Row): StoredClient {
+function toStored(row: Pick<Row, "data">): StoredClient {
   const stored = JSON.parse(row.data) as StoredClient;
   const defaults = emptyClientInput();
   return { ...stored, certificateFile: stored.certificateFile ?? null, company: { ...defaults.company, ...stored.company } };
 }
 
-function toCredentials(row: Row): Credentials {
+function toCredentials(row: Pick<Row, "credentials">): Credentials {
   const defaults = emptyClientInput();
   const rawCredentials = JSON.parse(decryptText(row.credentials)) as Partial<Credentials>;
   return {
@@ -160,10 +160,12 @@ export interface ClientPdfSource {
 export function getClientForPdf(user: Actor, id: string, includeAccess: boolean): ClientPdfSource {
   assertVisible(user, id);
   if (includeAccess) assertCan(user, "viewCredentials");
-  const row = getDb().prepare("SELECT id, data, credentials FROM clients WHERE id = ?").get(id) as Row | undefined;
-  if (!row) throw new ServiceError("Cliente no encontrado", 404);
-  const { name, rnc, status, company } = toStored(row);
-  return { client: { name, rnc, status, company }, credentials: includeAccess ? toCredentials(row) : null };
+  const columns = includeAccess ? "data, credentials" : "data";
+  const row = getDb().prepare(`SELECT ${columns} FROM clients WHERE id = ?`).get(id) as Partial<Row> | undefined;
+  if (!row || row.data === undefined) throw new ServiceError("Cliente no encontrado", 404);
+  const { name, rnc, status, company } = toStored({ data: row.data });
+  const credentials = includeAccess && row.credentials !== undefined ? toCredentials({ credentials: row.credentials }) : null;
+  return { client: { name, rnc, status, company }, credentials };
 }
 
 export function touchClient(id: string): ClientRecord {
