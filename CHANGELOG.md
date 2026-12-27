@@ -9,3 +9,4 @@
 ### Added
 
 - Primera versión de AccountAI: gestión de expedientes de clientes para firmas contables, a partir de la base existente.
+- "Exportar PDF Ficha" ahora genera un PDF A4 en el servidor con los datos de la empresa y los socios; sin claves por defecto. Quienes pueden ver credenciales pueden marcar "Incluir accesos" (con aviso y registro en auditoría).

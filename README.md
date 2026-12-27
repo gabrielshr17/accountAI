@@ -142,6 +142,19 @@ Limits and disk: archives up to 1 GiB. An export needs about 1.1 times the data 
 
 Checked locally: a 9 MB archive sent in several 4 MiB chunks through `next start` with the proxy file in place arrives intact and validates (Next buffers a request body behind a proxy up to 10 MB, so chunks stay below that). Still to check on the paid Render service before relying on it: request and response size and time limits for a 4 MiB upload and a download of several hundred MB, one instance during a deploy with the disk, the time `VACUUM INTO` and the integrity check block the event loop on a real database against the 5 second health check, and a download of about 500 MB in Chrome, Firefox and a phone browser.
 
+## PDF export
+
+"Exportar PDF Ficha" in the **Datos de la empresa** tab downloads an A4 sheet of the saved client, generated on the server with `pdf-lib` (pure JavaScript, no native binaries, standard Helvetica and Courier fonts, so characters outside WinAnsi print as `?`).
+
+- Route: `GET /api/clients/<id>/pdf`, with `?accesos=1` to include the access section. Any other value of `accesos` is a `400`.
+- Requires a session. A client that is missing or not assigned to the user answers the same `404`.
+- The default PDF contains the company name, RNC, status, activity, local administration, address, branches, phones, emails, website, the representative's cedula and the partners. It never reads or prints credentials.
+- The access section needs the `viewCredentials` permission (otherwise `403`). It lists the text accesses: DGII, TSS with its secret questions, SISALRIL, SIRLA, IDOPPRIL, MIPyME, ERP, Libro de Ventas, the certificate password, Facturador, the DGII card user and password, and custom access types. The page footer repeats a "CONFIDENCIAL" band and the file name ends in `-con-accesos`.
+- It never includes the card matrix, the numbered card codes, the card serial, or the name or content of the `.p12` certificate file.
+- Every successful export writes a `client.export_pdf` audit entry with the user and `accesos=si` or `accesos=no`, never the data. The entry is written before the file is delivered, so a failed audit write means no file.
+- The responses carry `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`. The PDF reflects the saved data, not unsaved edits in the form.
+- Residual risk: a PDF with access is a plain, unencrypted file outside the app's control (downloads folder, device backups, chats). It cannot be revoked once downloaded, so keep "Incluir accesos" for cases that need it.
+
 ## Security model
 
 - Credentials and attachments are encrypted at rest with AES-256-GCM (key derived from `DATA_ENCRYPTION_KEY`).
@@ -159,7 +172,6 @@ Checked locally: a 9 MB archive sent in several 4 MiB chunks through `next start
 
 - Password reset by email (admins recreate users; users can change their own password from the menu).
 - Multi-instance deployments: SQLite and in-memory throttling assume one container.
-- Server-side PDF generation: "Exportar PDF" prints the plain-text file through the browser.
 
 ## Deploy on Render
 
