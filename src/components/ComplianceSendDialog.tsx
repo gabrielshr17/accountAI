@@ -33,7 +33,7 @@ function SendDialog({ clientId, clientName, period, canLog, onClose }: DialogPro
     if (!canLog) return;
     ApiClient.logComplianceSend(clientId, period, channel).catch((e) => {
       console.error("compliance send log failed", e);
-      toast.notify("No se pudo registrar el envío");
+      toast.notify("No se pudo registrar el envío", "error");
     });
   }
 

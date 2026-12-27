@@ -202,7 +202,7 @@ test.describe("send summary", () => {
     const whatsapp = dialog.getByRole("link", { name: /WhatsApp/ });
     await whatsapp.evaluate((el) => el.addEventListener("click", (event) => event.preventDefault(), true));
     await whatsapp.click();
-    await expect(page.getByRole("status")).toContainText("No se pudo registrar el envío");
+    await expect(page.getByRole("alert").filter({ hasText: "No se pudo registrar el envío" })).toBeVisible();
     await expect(whatsapp).toHaveAttribute("href", /^https:\/\/wa\.me\/18295550144\?text=/);
   });
 });

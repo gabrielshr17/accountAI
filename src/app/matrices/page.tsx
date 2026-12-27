@@ -29,7 +29,7 @@ export default function MatricesPage() {
       <AppHeader />
       <main className="mx-auto max-w-[1440px] space-y-4 px-4 py-6">
         <h1 className="section-bar !text-lg">Matrices de Seguridad</h1>
-        <input className="field sm:max-w-md" placeholder="Filtrar por cliente o RNC" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input className="field sm:max-w-md" placeholder="Filtrar por cliente o RNC" aria-label="Filtrar por cliente o RNC" value={query} onChange={(e) => setQuery(e.target.value)} />
         {error && (
           <p role="alert" className="text-sm text-bad">
             {error}

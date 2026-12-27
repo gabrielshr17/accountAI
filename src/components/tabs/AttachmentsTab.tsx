@@ -60,7 +60,7 @@ export function AttachmentsTab({ clientId, attachments, setAttachments, canManag
     setLabelError("");
     let selected = Array.from(files);
     if (custom && selected.length > 1) {
-      notify("Solo se carga un archivo a la vez con nombre personalizado");
+      notify("Solo se carga un archivo a la vez con nombre personalizado", "error");
       selected = selected.slice(0, 1);
     }
     for (const file of selected) {
@@ -70,7 +70,7 @@ export function AttachmentsTab({ clientId, attachments, setAttachments, canManag
         if (custom) setLabel("");
         notify(`${file.name} cargado`);
       } catch (e) {
-        notify(e instanceof Error ? e.message : "Error al cargar");
+        notify(e instanceof Error ? e.message : "Error al cargar", "error");
       }
     }
   }
@@ -80,7 +80,7 @@ export function AttachmentsTab({ clientId, attachments, setAttachments, canManag
       await ApiClient.deleteFile(clientId, a.id);
       setAttachments((list) => list.filter((x) => x.id !== a.id));
     } catch (e) {
-      notify(e instanceof Error ? e.message : "Error al eliminar");
+      notify(e instanceof Error ? e.message : "Error al eliminar", "error");
     }
   }
 
