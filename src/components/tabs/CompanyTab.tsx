@@ -252,43 +252,43 @@ export function CompanyTab({ draft, setDraft, clientId, canDelete, canViewCreden
         <Card title="Socios Gerentes & Representación Legal" tag={`${company.partners.length} Socios`}>
           {company.partners.map((p, i) => (
             <div key={i} className="flex flex-col gap-2 rounded-lg bg-surface px-3.5 py-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <input
-                  className="min-w-0 flex-1 bg-transparent text-[13px] font-bold outline-none"
+                  className="min-h-11 min-w-0 flex-1 bg-transparent py-2 text-[13px] font-bold outline-none"
                   value={p.name}
                   placeholder="Nombre"
-                  aria-label="Nombre"
+                  aria-label={`Nombre del socio ${i + 1}`}
                   onChange={(e) => setPartner(i, { name: e.target.value })}
                 />
                 <input
-                  className="max-w-[55%] rounded bg-panel px-2 py-0.5 text-right text-[10px] font-bold text-brand-light outline-none"
+                  className="max-w-[55%] min-h-11 min-w-11 rounded bg-panel px-2 py-2 text-right text-[10px] font-bold text-brand-light outline-none"
                   style={{ width: `${Math.max(p.role.length, 12) + 2}ch` }}
                   value={p.role}
                   placeholder="Cargo (51%)"
-                  aria-label="Cargo"
+                  aria-label={`Cargo del socio ${i + 1}`}
                   onChange={(e) => setPartner(i, { role: e.target.value })}
                 />
-                <button className="icon-btn" aria-label="Quitar socio" onClick={() => setCompany({ partners: company.partners.filter((_, j) => j !== i) })}>
+                <button className="icon-btn" aria-label={`Quitar socio ${i + 1}`} onClick={() => setCompany({ partners: company.partners.filter((_, j) => j !== i) })}>
                   <X size={12} />
                 </button>
               </div>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="flex min-w-0 items-center gap-1 text-[11px] text-muted">
                   Cédula:
-                  <input className="w-32 bg-transparent outline-none" value={p.cedula} aria-label="Cédula" onChange={(e) => setPartner(i, { cedula: e.target.value })} />
+                  <input className="w-32 min-h-11 min-w-11 bg-transparent py-2 outline-none" value={p.cedula} aria-label={`Cédula del socio ${i + 1}`} onChange={(e) => setPartner(i, { cedula: e.target.value })} />
                 </label>
                 <div className="flex items-center gap-1">
                   <Smartphone size={12} className="text-brand-light" />
                   <input
-                    className="w-28 bg-transparent text-right text-xs font-bold text-brand-light outline-none"
+                    className="w-28 min-h-11 min-w-11 bg-transparent py-2 text-right text-xs font-bold text-brand-light outline-none"
                     value={p.phone}
-                    aria-label="Teléfono"
+                    aria-label={`Teléfono del socio ${i + 1}`}
                     onChange={(e) => setPartner(i, { phone: e.target.value })}
                   />
-                  <a className="icon-btn text-brand-light" href={`tel:${phoneDigits(p.phone)}`} aria-label="Llamar">
+                  <a className="icon-btn text-brand-light" href={`tel:${phoneDigits(p.phone)}`} aria-label={`Llamar a ${p.name || `socio ${i + 1}`}`}>
                     <Phone size={12} />
                   </a>
-                  <a className="icon-btn text-brand-light" href={`https://wa.me/1${phoneDigits(p.phone)}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                  <a className="icon-btn text-brand-light" href={`https://wa.me/1${phoneDigits(p.phone)}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${p.name || `socio ${i + 1}`}`}>
                     <MessageCircle size={12} />
                   </a>
                 </div>
