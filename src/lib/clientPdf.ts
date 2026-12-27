@@ -36,6 +36,7 @@ const PAGE_HEIGHT = 841.89;
 const MARGIN_X = 48;
 const MARGIN_TOP = 56;
 const CONTENT_BOTTOM = 78;
+const HEADER_RESERVED_BELOW_NAME = 6 + 36 + 18 + 40;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_X * 2;
 const COLUMN_GAP = 16;
 const COLUMN_WIDTH = (CONTENT_WIDTH - COLUMN_GAP) / 2;
@@ -100,8 +101,8 @@ export function wrapText(text: string, font: MeasuringFont, size: number, maxWid
     current = "";
     let rest = Array.from(word);
     while (rest.length > 0 && !fits(rest.join(""))) {
-      let take = rest.length - 1;
-      while (take > 1 && !fits(rest.slice(0, take).join(""))) take -= 1;
+      let take = 1;
+      while (take < rest.length - 1 && fits(rest.slice(0, take + 1).join(""))) take += 1;
       lines.push(rest.slice(0, take).join(""));
       rest = rest.slice(take);
     }
@@ -220,7 +221,12 @@ class Layout {
     this.text(stamp, PAGE_WIDTH - MARGIN_X - regular.widthOfTextAtSize(toWinAnsi(stamp), 9), tileY + 10, 9, regular, COLORS.muted);
     this.rule(tileY - 12);
     this.y = tileY - 30;
-    const nameLines = wrapText(this.input.client.name || EMPTY_VALUE, bold, 22, CONTENT_WIDTH);
+    const wrappedName = wrapText(this.input.client.name || EMPTY_VALUE, bold, 22, CONTENT_WIDTH);
+    const maxNameLines = Math.max(1, Math.floor((this.y - CONTENT_BOTTOM - HEADER_RESERVED_BELOW_NAME) / 28));
+    const nameLines =
+      wrappedName.length <= maxNameLines
+        ? wrappedName
+        : [...wrappedName.slice(0, maxNameLines - 1), truncate(`${wrappedName[maxNameLines - 1]}…`, bold, 22, CONTENT_WIDTH)];
     for (const line of nameLines) {
       this.text(line, MARGIN_X, this.y - 20, 22, bold, COLORS.ink);
       this.y -= 28;
@@ -309,6 +315,10 @@ class Layout {
       const prepared = columns.map((column) => ({ column, lines: this.fieldLines(column, columnWidth) }));
       const tallest = Math.max(...prepared.map((p) => p.lines.length));
       const height = nameLines.length * 15 + 6 + 14 + tallest * 15 + 12;
+      if (height > PAGE_HEIGHT - MARGIN_TOP - CONTENT_BOTTOM) {
+        this.tallPartner(nameLines, columns);
+        continue;
+      }
       this.ensure(height);
       let y = this.y;
       for (const line of nameLines) {
@@ -326,6 +336,18 @@ class Layout {
       this.rule(y);
       this.y = y - 8;
     }
+  }
+
+  private tallPartner(nameLines: string[], columns: Field[]): void {
+    for (const line of nameLines) {
+      this.ensure(15);
+      this.text(line, MARGIN_X, this.y - 11, 11, this.fonts.bold, COLORS.ink);
+      this.y -= 15;
+    }
+    this.y -= 6;
+    for (const column of columns) this.fieldRow([column]);
+    this.rule(this.y + 4);
+    this.y -= 4;
   }
 
   accessBlock(access: PdfAccess): void {
@@ -357,6 +379,20 @@ class Layout {
     const labelLines = wrapText(row.label, this.fonts.bold, 10, labelWidth);
     const valueLines = wrapText(row.value, this.fonts.mono, 10, valueWidth);
     const lines = Math.max(labelLines.length, valueLines.length, 1);
+    if (lines * 14 + 6 > PAGE_HEIGHT - MARGIN_TOP - CONTENT_BOTTOM) {
+      for (let index = 0; index < lines; index += 1) {
+        this.ensure(14);
+        this.markAccess();
+        const label = labelLines[index];
+        const value = valueLines[index];
+        if (label !== undefined) this.text(label, MARGIN_X, this.y - 10, 10, this.fonts.bold, COLORS.muted);
+        if (value !== undefined) this.text(value, valueX, this.y - 10, 10, this.fonts.mono, COLORS.ink);
+        this.y -= 14;
+      }
+      this.y -= 6;
+      this.rule(this.y + 3);
+      return;
+    }
     this.ensure(lines * 14 + 6);
     this.markAccess();
     labelLines.forEach((line, index) => this.text(line, MARGIN_X, this.y - 10 - index * 14, 10, this.fonts.bold, COLORS.muted));

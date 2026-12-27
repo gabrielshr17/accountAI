@@ -178,6 +178,24 @@ describe("buildClientPdf", () => {
     }
   });
 
+  it("keeps a partner row, an access row and a company name taller than a page inside the margins", async () => {
+    const footerLimit = 78;
+    const partners = [{ name: "SOCIO ".repeat(30), role: "Gerente ".repeat(250), cedula: "00112345678", phone: "809-555-0101" }];
+    const access = [{ title: "DGII", rows: [{ label: "Clave", value: "K".repeat(4000) }] }];
+    const company = { ...emptyClientInput().company, partners };
+    const pages = await parsePdf(await buildClientPdf(baseInput({ company, name: "RAZON ".repeat(250) }, access)));
+    for (const [index, page] of pages.entries()) {
+      for (const item of page.items) {
+        if (item.y >= footerLimit) continue;
+        expect([30, 55], `page ${index + 1}: ${item.text.slice(0, 30)}`).toContain(item.y);
+      }
+    }
+    const text = pages.map((p) => p.text).join("\n");
+    expect(text.split("\n").join("").split("K").length - 1).toBe(4000);
+    expect(text.split("Gerente").length - 1).toBe(250);
+    expect(pages[0]?.text).toContain("RNC");
+  });
+
   it("shows dashes for empty fields and Sin registros for empty lists", async () => {
     const text = await pdfText(await buildClientPdf(baseInput()));
     expect(text).toContain("—");
