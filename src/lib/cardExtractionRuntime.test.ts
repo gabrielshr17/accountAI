@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { extractionConfig, type ExtractionConfig, type FallbackTarget, type ProviderFn } from "./cardExtraction";
+import type { ExtractionConfig, FallbackTarget, ProviderFn } from "./cardExtraction";
 import { EXTRACT_LIMIT, EXTRACT_WINDOW_MS, acquireRead, cardFallback, cardProvider, currentConfig, extractLimiter, releaseRead, replaceCardRuntime } from "./cardExtractionRuntime";
 import { createRateLimiter } from "./rateLimit";
 
