@@ -92,11 +92,16 @@ function mergeCustom(kept: Record<string, Record<string, string>>, incoming: Rec
   return merged;
 }
 
-function toRecord(row: Row): ClientRecord {
+function toStored(row: Row): StoredClient {
   const stored = JSON.parse(row.data) as StoredClient;
   const defaults = emptyClientInput();
+  return { ...stored, certificateFile: stored.certificateFile ?? null, company: { ...defaults.company, ...stored.company } };
+}
+
+function toCredentials(row: Row): Credentials {
+  const defaults = emptyClientInput();
   const rawCredentials = JSON.parse(decryptText(row.credentials)) as Partial<Credentials>;
-  const credentials: Credentials = {
+  return {
     ...defaults.credentials,
     ...rawCredentials,
     mipyme: normalizeMipyme(rawCredentials.mipyme),
@@ -104,7 +109,10 @@ function toRecord(row: Row): ClientRecord {
     card: { ...defaults.credentials.card, ...rawCredentials.card },
     custom: normalizeStoredCustom(rawCredentials.custom),
   };
-  return { ...stored, certificateFile: stored.certificateFile ?? null, company: { ...defaults.company, ...stored.company }, credentials };
+}
+
+function toRecord(row: Row): ClientRecord {
+  return { ...toStored(row), credentials: toCredentials(row) };
 }
 
 function save(client: ClientRecord): void {
@@ -142,6 +150,20 @@ export function getClient(id: string): ClientRecord {
   const row = getDb().prepare("SELECT id, data, credentials FROM clients WHERE id = ?").get(id) as Row | undefined;
   if (!row) throw new ServiceError("Cliente no encontrado", 404);
   return toRecord(row);
+}
+
+export interface ClientPdfSource {
+  client: Pick<ClientRecord, "name" | "rnc" | "status" | "company">;
+  credentials: Credentials | null;
+}
+
+export function getClientForPdf(user: Actor, id: string, includeAccess: boolean): ClientPdfSource {
+  assertVisible(user, id);
+  if (includeAccess) assertCan(user, "viewCredentials");
+  const row = getDb().prepare("SELECT id, data, credentials FROM clients WHERE id = ?").get(id) as Row | undefined;
+  if (!row) throw new ServiceError("Cliente no encontrado", 404);
+  const { name, rnc, status, company } = toStored(row);
+  return { client: { name, rnc, status, company }, credentials: includeAccess ? toCredentials(row) : null };
 }
 
 export function touchClient(id: string): ClientRecord {
