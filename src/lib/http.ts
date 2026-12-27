@@ -26,7 +26,7 @@ export async function readJsonLimited<T>(request: Request, maxBytes: number): Pr
   }
 }
 
-export async function readBodyCapped(request: Request, maxBytes: number): Promise<Buffer> {
+export async function readBodyCapped(request: Request, maxBytes: number, message = "El fragmento excede el tamaño permitido"): Promise<Buffer> {
   if (!request.body) return Buffer.alloc(0);
   const reader = request.body.getReader();
   const parts: Buffer[] = [];
@@ -38,7 +38,7 @@ export async function readBodyCapped(request: Request, maxBytes: number): Promis
       total += value.byteLength;
       if (total > maxBytes) {
         await reader.cancel();
-        throw new ServiceError("El fragmento excede el tamaño permitido", 413);
+        throw new ServiceError(message, 413);
       }
       parts.push(Buffer.from(value.buffer, value.byteOffset, value.byteLength));
     }
@@ -47,6 +47,17 @@ export async function readBodyCapped(request: Request, maxBytes: number): Promis
     throw new ServiceError("Cuerpo de solicitud inválido", 400);
   }
   return Buffer.concat(parts);
+}
+
+export async function readFormDataCapped(request: Request, maxBytes: number, message: string): Promise<FormData> {
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (declared > maxBytes) throw new ServiceError(message, 413);
+  const body = await readBodyCapped(request, maxBytes, message);
+  try {
+    return await new Request(request.url, { method: "POST", headers: { "content-type": request.headers.get("content-type") ?? "" }, body: new Uint8Array(body) }).formData();
+  } catch {
+    throw new ServiceError("Cuerpo de solicitud inválido", 400);
+  }
 }
 
 export async function readJson<T>(request: Request): Promise<T> {

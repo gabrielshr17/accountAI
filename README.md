@@ -19,6 +19,7 @@ npm run dev                  # http://localhost:3000
 | `APP_USER`, `APP_PASSWORD`, `APP_USER_NAME`                        | First administrator, created only when the users table is empty (password ≥ 10 chars recommended)          |
 | `DATA_ENCRYPTION_KEY`                                              | 32+ character secret. Encrypts credentials and uploaded files. **Losing it makes the data unrecoverable.** |
 | `COOKIE_SECURE`                                                    | `true` when served over HTTPS                                                                              |
+| `TRUSTED_PROXY_HOPS`                                               | Reverse proxies in front of the app (default `1`). The client IP for login throttling is read that many entries from the end of `X-Forwarded-For`; `0` ignores the header |
 | `SEED_DEMO_DATA`                                                   | `true` loads the COMERCIAL LAS PALMAS, S.R.L. sample client; use `false` in production                              |
 | `ACCOUNTAI_DATA_DIR`                                                 | Data folder (default `./data`)                                                                             |
 | `CARD_EXTRACTION_API_KEY`, `CARD_EXTRACTION_BASE_URL`, `CARD_EXTRACTION_ENABLED`, `CARD_EXTRACTION_MODEL`, `CARD_EXTRACTION_FALLBACK_*` | Card reader (on in Render; see Optional card reader)                                          |

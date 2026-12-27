@@ -13,6 +13,7 @@ const REMEMBER_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_FAILED_ATTEMPTS = 5;
 const MAX_FAILED_ATTEMPTS_PER_IP = 20;
 const LOCKOUT_MS = 15 * 60 * 1000;
+const MAX_TRACKED_ATTEMPTS = 10000;
 const MIN_PASSWORD_LENGTH = 10;
 const DUMMY_HASH = hashPassword("accountai-dummy-password");
 
@@ -81,11 +82,23 @@ function checkLockout(key: string, max: number): void {
   }
 }
 
+function makeRoomForAttempt(now: number): void {
+  if (attempts.size < MAX_TRACKED_ATTEMPTS) return;
+  for (const [key, entry] of attempts) if (entry.resetAt <= now) attempts.delete(key);
+  while (attempts.size >= MAX_TRACKED_ATTEMPTS) {
+    const oldest = attempts.keys().next();
+    if (oldest.done) return;
+    attempts.delete(oldest.value);
+  }
+}
+
 function registerFailure(key: string): void {
   const now = Date.now();
   const entry = attempts.get(key);
-  if (!entry || entry.resetAt <= now) attempts.set(key, { count: 1, resetAt: now + LOCKOUT_MS });
-  else entry.count += 1;
+  if (!entry || entry.resetAt <= now) {
+    if (!entry) makeRoomForAttempt(now);
+    attempts.set(key, { count: 1, resetAt: now + LOCKOUT_MS });
+  } else entry.count += 1;
 }
 
 export function resetAttempts(): void {
@@ -167,7 +180,7 @@ export function originState(request: NextRequest): "absent" | "match" | "mismatc
   }
 }
 
-function assertSameOrigin(request: NextRequest): void {
+export function assertSameOrigin(request: NextRequest): void {
   if (request.method === "GET" || request.method === "HEAD") return;
   if (originState(request) === "mismatch") throw new ServiceError("Origen no permitido", 403);
 }
@@ -200,8 +213,19 @@ export function verifyReauth(user: Pick<SessionUser, "id" | "email">, password: 
   attempts.delete(key);
 }
 
+function trustedProxyHops(): number {
+  const parsed = Number.parseInt(process.env.TRUSTED_PROXY_HOPS ?? "1", 10);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : 1;
+}
+
 export function clientIp(request: NextRequest): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const hops = trustedProxyHops();
+  if (hops === 0) return "local";
+  const chain = (request.headers.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part !== "");
+  return chain[chain.length - hops] ?? "local";
 }
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -336,8 +360,14 @@ export function resetUserPassword(id: string): string {
 
 export function changePassword(userId: string, current: string, next: string): void {
   assertPassword(next);
+  const key = `pwchange|${userId}`;
+  checkLockout(key, MAX_FAILED_ATTEMPTS);
   const row = getDb().prepare("SELECT password_hash FROM users WHERE id = ?").get(userId) as { password_hash: string } | undefined;
-  if (!row || !verifyPassword(current, row.password_hash)) throw new ServiceError("La contraseña actual es incorrecta", 400);
+  if (!row || !verifyPassword(current, row.password_hash)) {
+    registerFailure(key);
+    throw new ServiceError("La contraseña actual es incorrecta", 400);
+  }
+  attempts.delete(key);
   if (current === next) throw new ServiceError("La nueva contraseña debe ser distinta de la actual", 400);
   getDb().prepare("UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?").run(hashPassword(next), userId);
   destroyUserSessions(userId);
