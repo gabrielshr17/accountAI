@@ -13,7 +13,7 @@ import {
   ServiceError,
 } from "@/lib/clientService";
 import { removeStored, saveEncrypted } from "@/lib/fileStore";
-import { handleError, readJsonLimited } from "@/lib/http";
+import { handleError, readFormDataCapped, readJsonLimited } from "@/lib/http";
 import type { AttachmentKind } from "@/lib/types";
 
 interface Ctx {
@@ -21,6 +21,7 @@ interface Ctx {
 }
 
 const MAX_SIZE = 25 * 1024 * 1024;
+const MAX_REQUEST_BYTES = MAX_SIZE + 1024 * 1024;
 const MAX_RENAME_BODY_BYTES = 1024;
 const ALLOWED = ["image/jpeg", "image/png", "application/pdf"];
 const KINDS: AttachmentKind[] = ["contrato", "fachada", "propuesta", "tarjeta", "anexo", "otro"];
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest, { params }: Ctx): Promise<NextR
     const user = requireUser(request);
     const { id } = await params;
     assertCanManageFiles(user, id);
-    const form = await request.formData();
+    const form = await readFormDataCapped(request, MAX_REQUEST_BYTES, "El archivo excede 25MB");
     const file = form.get("file");
     const kindRaw = String(form.get("kind") ?? "anexo") as AttachmentKind;
     const kind = KINDS.includes(kindRaw) ? kindRaw : "anexo";
