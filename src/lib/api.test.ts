@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { GET as getFile } from "@/app/api/files/[name]/route";
 import { GET as listClients, POST as postClient } from "@/app/api/clients/route";
 import { DELETE as deleteFile, POST as uploadFile } from "@/app/api/clients/[id]/files/route";
@@ -17,6 +17,7 @@ import { GET as getClientRoute } from "@/app/api/clients/[id]/route";
 import { GET as storageRoute } from "@/app/api/storage/route";
 import { loginCookie, makeRequest, sampleClient } from "../../test/fixtures";
 import { getUploadDir } from "./db";
+import { ApiClient } from "./apiClient";
 import { createUser } from "./auth";
 
 const PNG = Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000005ffffff0000000049454e44ae426082", "hex");
@@ -194,5 +195,48 @@ describe("api routes", () => {
     expect((await resetRoute(makeRequest(`/api/users/${target.id}/reset-password`, { method: "POST", cookie: peerCookie }), ctx)).status).toBe(403);
     const audit = (await (await listAudit(makeRequest("/api/audit", { cookie: adminCookie }))).json()) as { action: string }[];
     for (const action of ["user.update", "user.deactivate", "user.reset-password", "user.logout-everywhere"]) expect(audit.some((a) => a.action === action)).toBe(true);
+  });
+});
+
+describe("ApiClient pdf download", () => {
+  it("builds the export url with and without access", () => {
+    expect(ApiClient.clientPdfUrl("abc", false)).toBe("/api/clients/abc/pdf");
+    expect(ApiClient.clientPdfUrl("abc", true)).toBe("/api/clients/abc/pdf?accesos=1");
+    expect(ApiClient.clientPdfUrl("a/b c", false)).toBe("/api/clients/a%2Fb%20c/pdf");
+  });
+
+  it("returns the blob and the file name from the response", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response("%PDF-1.7", { status: 200, headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="ficha-1-20261227.pdf"; filename*=UTF-8''ficha-1-20261227.pdf` } }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const result = await ApiClient.downloadClientPdf("abc", true);
+      expect(fetchMock).toHaveBeenCalledWith("/api/clients/abc/pdf?accesos=1", { credentials: "same-origin" });
+      expect(result.fileName).toBe("ficha-1-20261227.pdf");
+      expect(await result.blob.text()).toBe("%PDF-1.7");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("falls back to a generic file name", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("%PDF-1.7", { status: 200 })));
+    try {
+      expect((await ApiClient.downloadClientPdf("abc", false)).fileName).toBe("ficha.pdf");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("raises the server message on errors and a generic one when the body is not json", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json({ error: "No tiene permiso para realizar esta acción" }, { status: 403 })));
+    try {
+      await expect(ApiClient.downloadClientPdf("abc", true)).rejects.toMatchObject({ message: "No tiene permiso para realizar esta acción", status: 403 });
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(new Response("<html>", { status: 502 })));
+      await expect(ApiClient.downloadClientPdf("abc", false)).rejects.toMatchObject({ message: "Servicio no disponible", status: 502 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
