@@ -4,6 +4,7 @@ export interface ParsedPage {
   width: number;
   height: number;
   text: string;
+  items: { text: string; y: number }[];
 }
 
 const WIN_ANSI = new TextDecoder("windows-1252");
@@ -20,14 +21,16 @@ export async function parsePdf(bytes: Uint8Array): Promise<ParsedPage[]> {
     const contents = page.node.Contents();
     const refs = contents instanceof PDFArray ? contents.asArray() : contents ? [contents] : [];
     const lines: string[] = [];
+    const items: { text: string; y: number }[] = [];
     for (const ref of refs) {
       const stream = doc.context.lookup(ref);
       if (!(stream instanceof PDFRawStream)) continue;
       const source = Buffer.from(decodePDFRawStream(stream).decode()).toString("latin1");
       for (const match of source.matchAll(/<([0-9A-Fa-f]*)>\s*Tj/g)) lines.push(decodeHex(match[1]));
+      for (const match of source.matchAll(/1 0 0 1 [\d.-]+ ([\d.-]+) Tm\s*<([0-9A-Fa-f]*)>\s*Tj/g)) items.push({ text: decodeHex(match[2]), y: Number(match[1]) });
     }
     const { width, height } = page.getSize();
-    return { width, height, text: lines.join("\n") };
+    return { width, height, text: lines.join("\n"), items };
   });
 }
 
