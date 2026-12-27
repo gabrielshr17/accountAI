@@ -108,6 +108,7 @@ export function ClientWorkspace({ id }: { id?: string }) {
     { key: "cumplimiento", label: "CUMPLIMIENTO", icon: CalendarCheck },
   ];
   const tabs = allTabs.filter((t) => t.key !== "accesos" || !perms || perms.viewCredentials);
+  const hasUnsavedChanges = (): boolean => isDraftDirty(withAppliedMipymePrefill(baselineRef.current, mipymeHandledRef.current), draft);
   const canSave = perms ? (id ? perms.editClients : perms.createClients) : false;
 
   const subtitle =
@@ -188,7 +189,17 @@ export function ClientWorkspace({ id }: { id?: string }) {
             {error}
           </p>
         )}
-        {tab === "empresa" && <CompanyTab draft={draft} setDraft={setDraft} clientId={id} canDelete={Boolean(perms?.deleteClients)} onDelete={() => void remove()} />}
+        {tab === "empresa" && (
+          <CompanyTab
+            draft={draft}
+            setDraft={setDraft}
+            clientId={id}
+            canDelete={Boolean(perms?.deleteClients)}
+            canViewCredentials={Boolean(perms?.viewCredentials)}
+            hasUnsavedChanges={hasUnsavedChanges}
+            onDelete={() => void remove()}
+          />
+        )}
         {tab === "accesos" && (
           <AccessTab
             draft={draft}
