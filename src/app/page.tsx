@@ -17,6 +17,7 @@ export default function DashboardPage() {
   const [filter, setFilter] = useState<Filter>("todos");
   const me = useMe();
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
   const [compliance, setCompliance] = useState<ComplianceBoard | null>(null);
   const [complianceFailed, setComplianceFailed] = useState(false);
 
@@ -26,7 +27,8 @@ export default function DashboardPage() {
       .catch((e) => {
         console.error("dashboard load failed", e);
         setError("Servicio no disponible. Intente de nuevo.");
-      });
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -172,6 +174,8 @@ export default function DashboardPage() {
               {tabs.map((t) => (
                 <button
                   key={t.key}
+                  type="button"
+                  aria-pressed={filter === t.key}
                   onClick={() => setFilter(t.key)}
                   className={`min-h-11 rounded-md px-2.5 py-1 text-[11px] lg:min-h-0 ${filter === t.key ? "bg-brand font-bold text-white" : "bg-surface text-muted"}`}
                 >
@@ -180,7 +184,7 @@ export default function DashboardPage() {
               ))}
             </div>
           </div>
-          <ClientTable clients={visible} canViewCredentials={Boolean(me?.permissions.viewCredentials)} />
+          {loading ? <p role="status" className="text-sm text-muted">Cargando expedientes...</p> : <ClientTable clients={visible} canViewCredentials={Boolean(me?.permissions.viewCredentials)} />}
         </section>
       </main>
     </>

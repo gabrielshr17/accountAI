@@ -56,20 +56,30 @@ export function PortalsDirectory() {
           Catálogo no disponible. Se muestra la lista estática de portales.
         </p>
       )}
-      {GROUPS.map((group) => (
-        <section key={group.key} className="flex flex-col gap-3" aria-labelledby={`portals-${group.key}`}>
-          <h2 id={`portals-${group.key}`} className="text-sm font-bold text-muted">
-            {group.title}
-          </h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {view.portals
-              .filter((p) => p.group === group.key)
-              .map((portal) => (
-                <PortalCard key={portal.id} portal={portal} />
-              ))}
-          </div>
-        </section>
-      ))}
+      {catalog === null && !failed && (
+        <p role="status" className="text-xs text-muted">
+          Cargando portales...
+        </p>
+      )}
+      {catalog !== null &&
+        GROUPS.map((group) => (
+          <section key={group.key} className="flex flex-col gap-3" aria-labelledby={`portals-${group.key}`}>
+            <h2 id={`portals-${group.key}`} className="text-sm font-bold text-muted">
+              {group.title}
+            </h2>
+            {view.portals.filter((p) => p.group === group.key).length === 0 ? (
+              <p className="text-xs text-muted">No hay portales en este grupo.</p>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {view.portals
+                  .filter((p) => p.group === group.key)
+                  .map((portal) => (
+                    <PortalCard key={portal.id} portal={portal} />
+                  ))}
+              </div>
+            )}
+          </section>
+        ))}
     </>
   );
 }

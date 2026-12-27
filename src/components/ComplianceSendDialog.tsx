@@ -66,7 +66,11 @@ function SendDialog({ clientId, clientName, period, canLog, onClose }: DialogPro
             {error}
           </p>
         )}
-        {!data && !error && <p className="text-xs text-muted">Cargando mensaje...</p>}
+        {!data && !error && (
+          <p role="status" className="text-xs text-muted">
+            Cargando mensaje...
+          </p>
+        )}
         {data && (
           <>
             <p className="whitespace-pre-wrap rounded-md border border-line bg-panel p-3 text-xs" data-testid="compliance-message">

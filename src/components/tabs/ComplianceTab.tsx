@@ -46,7 +46,7 @@ function History({ clientId, clientName, canEdit }: Props & { clientId: string }
       </div>
     );
   }
-  if (!history) return <p className="text-xs text-muted">Cargando cumplimiento...</p>;
+  if (!history) return <p role="status" className="text-xs text-muted">Cargando cumplimiento...</p>;
 
   return (
     <ul className="flex flex-col gap-3">

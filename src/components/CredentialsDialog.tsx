@@ -68,7 +68,11 @@ export function CredentialsDialog({ clientId, onClose }: { clientId: string; onC
             <SecretField label="Tarjeta DGII Contraseña" secret value={c.card.password} onChange={noop} />
           </div>
         )}
-        {!c && !error && <p className="text-xs text-muted">Cargando...</p>}
+        {!c && !error && (
+          <p role="status" className="text-xs text-muted">
+            Cargando credenciales...
+          </p>
+        )}
       </div>
     </div>
   );
