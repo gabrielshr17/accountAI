@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
-import { Link2, FileText, MessageCircle, Phone, Plus, Smartphone, Trash2, TriangleAlert, X } from "lucide-react";
+import { Link2, MessageCircle, Phone, Plus, Smartphone, Trash2, TriangleAlert, X } from "lucide-react";
 import { clearAutofilledLocalAdmin, localAdminPresentation, shouldFillLocalAdmin } from "@/lib/localAdminFill";
 import { cleanRnc, validateRnc } from "@/lib/rnc";
 import type { ClientInput, ClientStatus, Partner, RncRecord } from "@/lib/types";
+import { PdfExport } from "../PdfExport";
 import { useToast } from "../Toast";
 import { useLocalAdminLookup, type LocalAdminLookupState } from "../useLocalAdminLookup";
 import { useRncLookup, type RncLookupState } from "../useRncLookup";
@@ -14,6 +15,8 @@ interface Props {
   setDraft: Dispatch<SetStateAction<ClientInput>>;
   clientId?: string;
   canDelete: boolean;
+  canViewCredentials: boolean;
+  hasUnsavedChanges: () => boolean;
   onDelete: () => void;
 }
 
@@ -108,7 +111,7 @@ const MAX_RNC_INPUT_DIGITS = 20;
 
 const phoneDigits = (value: string): string => value.replace(/\D/g, "");
 
-export function CompanyTab({ draft, setDraft, clientId, canDelete, onDelete }: Props) {
+export function CompanyTab({ draft, setDraft, clientId, canDelete, canViewCredentials, hasUnsavedChanges, onDelete }: Props) {
   const { copy } = useToast();
   const company = draft.company;
   const setCompany = (patch: Partial<typeof company>) => setDraft((d) => ({ ...d, company: { ...d.company, ...patch } }));
@@ -299,10 +302,8 @@ export function CompanyTab({ draft, setDraft, clientId, canDelete, onDelete }: P
 
         <Card title="Acciones de Expediente" tag="Herramientas">
           <p className="text-[11px] text-muted">Expediente con auditoría fiscal activa.</p>
+          <PdfExport key={clientId ?? "new"} clientId={clientId} canViewCredentials={canViewCredentials} hasUnsavedChanges={hasUnsavedChanges} />
           <div className="flex flex-wrap gap-3">
-            <button className="btn-secondary" onClick={() => window.print()}>
-              <FileText size={12} /> Exportar PDF Ficha
-            </button>
             <button className="btn-secondary text-brand-light" onClick={() => void copy(window.location.href)}>
               <Link2 size={12} /> Enlace de Consulta
             </button>

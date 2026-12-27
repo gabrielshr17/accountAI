@@ -68,6 +68,19 @@ async function uploadChunk(url: string, chunk: Blob, signal?: AbortSignal): Prom
   throw new ApiError(body.error ?? "Servicio no disponible", response.status);
 }
 
+async function download(url: string, fallbackName: string): Promise<{ blob: Blob; fileName: string }> {
+  const response = await fetch(url, { credentials: "same-origin" });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as { error?: string };
+    if (response.status === 401 && typeof window !== "undefined") window.location.replace("/login");
+    if (response.status === 403 && body.error === "Debe cambiar su contraseña" && typeof window !== "undefined") window.location.replace("/change-password");
+    throw new ApiError(body.error ?? "Servicio no disponible", response.status);
+  }
+  const blob = await response.blob();
+  const named = /filename="([^"\r\n]+)"/.exec(response.headers.get("Content-Disposition") ?? "");
+  return { blob, fileName: named?.[1] ?? fallbackName };
+}
+
 const json = (method: string, data: unknown): RequestInit => ({
   method,
   headers: { "Content-Type": "application/json" },
@@ -112,6 +125,8 @@ export const ApiClient = {
     form.append("file", file);
     return request<CertificateInfo>(`/api/clients/${id}/certificate`, { method: "POST", body: form });
   },
+  clientPdfUrl: (id: string, includeAccess: boolean) => `/api/clients/${encodeURIComponent(id)}/pdf${includeAccess ? "?accesos=1" : ""}`,
+  downloadClientPdf: (id: string, includeAccess: boolean) => download(ApiClient.clientPdfUrl(id, includeAccess), "ficha.pdf"),
   deleteCertificate: (id: string) => request<{ ok: true }>(`/api/clients/${id}/certificate`, { method: "DELETE" }),
   getComplianceBoard: (period?: string) => request<ComplianceBoard>(`/api/compliance${period ? `?period=${encodeURIComponent(period)}` : ""}`),
   getClientCompliance: (id: string, months?: number) => request<ClientComplianceHistory>(`/api/clients/${id}/compliance${months ? `?months=${months}` : ""}`),
