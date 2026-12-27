@@ -157,6 +157,27 @@ describe("buildClientPdf", () => {
     expect(unbroken.join("")).toHaveLength(120);
   });
 
+  it("moves a two column row taller than a page onto new pages without losing text", async () => {
+    const phones = Array.from({ length: 400 }, (_, i) => `809-${String(i).padStart(3, "0")}-0101`);
+    const company = { ...emptyClientInput().company, phones };
+    const pages = await parsePdf(await buildClientPdf(baseInput({ company })));
+    expect(pages.length).toBeGreaterThan(2);
+    const text = pages.map((p) => p.text).join(" ");
+    for (const phone of phones) expect(text.split(phone).length - 1, phone).toBe(1);
+  });
+
+  it("keeps the confidential band on the same page as the Accesos title", async () => {
+    const access = [{ title: "DGII", rows: [{ label: "Clave", value: "SuperSecretDgii1" }] }];
+    for (let count = 0; count <= 40; count += 1) {
+      const partners = Array.from({ length: count }, (_, i) => ({ name: `SOCIO-${i}`, role: "Gerente", cedula: "00112345678", phone: "809-555-0101" }));
+      const company = { ...emptyClientInput().company, partners };
+      const pages = await parsePdf(await buildClientPdf(baseInput({ company }, access)));
+      const band = pages.findIndex((p) => p.text.includes("CONFIDENCIAL"));
+      const title = pages.findIndex((p) => p.text.includes("Accesos"));
+      expect(band, `${count} partners`).toBe(title);
+    }
+  });
+
   it("shows dashes for empty fields and Sin registros for empty lists", async () => {
     const text = await pdfText(await buildClientPdf(baseInput()));
     expect(text).toContain("—");
