@@ -24,15 +24,18 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
     setError("");
+    setBusy(true);
     try {
       await ApiClient.changePassword(current, next);
       router.push("/login");
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo cambiar la contraseña");
+      setBusy(false);
     }
   }
 
@@ -58,7 +61,9 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
             {error}
           </p>
         )}
-        <button className="btn-primary">Guardar</button>
+        <button className="btn-primary" disabled={busy}>
+          {busy ? "Guardando…" : "Guardar"}
+        </button>
       </form>
     </div>
   );

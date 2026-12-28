@@ -50,6 +50,7 @@ export function ClientWorkspace({ id }: { id?: string }) {
   const [certificate, setCertificate] = useState<CertificateInfo | null>(null);
   const [loading, setLoading] = useState(Boolean(id));
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -70,7 +71,9 @@ export function ClientWorkspace({ id }: { id?: string }) {
   }, [id]);
 
   async function save(): Promise<void> {
+    if (saving) return;
     setError("");
+    setSaving(true);
     try {
       if (id) {
         await ApiClient.updateClient(id, draft);
@@ -83,6 +86,8 @@ export function ClientWorkspace({ id }: { id?: string }) {
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo guardar");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -134,8 +139,8 @@ export function ClientWorkspace({ id }: { id?: string }) {
             <div className="flex flex-wrap items-center gap-5">
               {tab === "accesos" && <StatusBadge status={draft.status} large />}
               {canSave && (
-                <button className="btn-primary" onClick={() => void save()}>
-                  {id ? "Guardar Cambios" : "Crear Cliente"}
+                <button className="btn-primary" disabled={saving} onClick={() => void save()}>
+                  {saving ? "Guardando…" : id ? "Guardar Cambios" : "Crear Cliente"}
                 </button>
               )}
             </div>

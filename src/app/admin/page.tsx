@@ -89,10 +89,12 @@ function UserDialog({ user, clients, onClose, onSaved }: { user: UserDetail | nu
     clientIds: user?.clientIds ?? [],
   });
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
     setError("");
+    setBusy(true);
     try {
       const access = { allClients: form.allClients, permissions: form.permissions, clientIds: form.clientIds };
       if (user) await ApiClient.updateUser(user.id, { name: form.name, email: form.email, role: form.role, ...access });
@@ -101,6 +103,7 @@ function UserDialog({ user, clients, onClose, onSaved }: { user: UserDetail | nu
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo guardar");
+      setBusy(false);
     }
   }
 
@@ -153,7 +156,9 @@ function UserDialog({ user, clients, onClose, onSaved }: { user: UserDetail | nu
             {error}
           </p>
         )}
-        <button className="btn-primary">Guardar</button>
+        <button className="btn-primary" disabled={busy}>
+          {busy ? "Guardando…" : "Guardar"}
+        </button>
       </form>
     </div>
   );

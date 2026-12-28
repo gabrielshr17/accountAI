@@ -42,7 +42,7 @@ export function CertificateRow({ clientId, certificate, onChange, canManage, can
     event.target.value = "";
     if (!file || !clientId) return;
     if (!ACCEPTED_EXTENSIONS.some((ext) => file.name.toLowerCase().endsWith(ext))) {
-      notify("Use un archivo .p12 o .pfx");
+      notify("Use un archivo .p12 o .pfx", "error");
       return;
     }
     setBusy(true);
@@ -51,7 +51,7 @@ export function CertificateRow({ clientId, certificate, onChange, canManage, can
       onChange(saved);
       notify("Certificado cargado");
     } catch (e) {
-      notify(e instanceof Error ? e.message : "No se pudo cargar el certificado");
+      notify(e instanceof Error ? e.message : "No se pudo cargar el certificado", "error");
     } finally {
       setBusy(false);
     }
@@ -65,7 +65,7 @@ export function CertificateRow({ clientId, certificate, onChange, canManage, can
       onChange(null);
       notify("Certificado eliminado");
     } catch (e) {
-      notify(e instanceof Error ? e.message : "No se pudo eliminar el certificado");
+      notify(e instanceof Error ? e.message : "No se pudo eliminar el certificado", "error");
     } finally {
       setBusy(false);
     }

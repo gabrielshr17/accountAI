@@ -11,6 +11,7 @@ export default function ChangePasswordPage() {
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -19,11 +20,13 @@ export default function ChangePasswordPage() {
       setError("Las contraseñas nuevas no coinciden");
       return;
     }
+    setBusy(true);
     try {
       await ApiClient.changePassword(current, next);
       router.push("/login");
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo cambiar la contraseña");
+      setBusy(false);
     }
   }
 
@@ -53,7 +56,9 @@ export default function ChangePasswordPage() {
             {error}
           </p>
         )}
-        <button className="btn-primary">Guardar y continuar</button>
+        <button className="btn-primary" disabled={busy}>
+          {busy ? "Guardando…" : "Guardar y continuar"}
+        </button>
       </form>
     </main>
   );
