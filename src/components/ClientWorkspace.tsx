@@ -125,7 +125,13 @@ export function ClientWorkspace({ id }: { id?: string }) {
           ? "Cumplimiento mensual de DGII, TSS e INFOTEP"
           : `${draft.company.activity ? `Actividad: ${draft.company.activity}` : "Accesos y portales fiscales"}${draft.company.localAdmin ? ` • Adm. Local: ${draft.company.localAdmin} (DGII)` : ""}`;
 
-  if (loading) return <p className="p-6 text-muted">Cargando expediente...</p>;
+  if (loading) {
+    return (
+      <p role="status" className="p-6 text-muted">
+        Cargando expediente...
+      </p>
+    );
+  }
 
   return (
     <>

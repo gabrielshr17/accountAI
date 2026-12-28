@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { Check, Download, FileArchive, ShieldAlert, Upload, X } from "lucide-react";
+import { Check, Download, FileArchive, ShieldAlert, TriangleAlert, Upload, X } from "lucide-react";
 import { ApiClient } from "@/lib/apiClient";
 import { PASSPHRASE_MAX, PASSPHRASE_MIN } from "@/lib/backup/backupConfig";
 import type { SafetyCopyInfo } from "@/lib/types";
@@ -71,17 +71,46 @@ function ExportCard() {
         <div className="flex flex-col gap-2">
           <label className="block">
             <span className="label">Frase de contraseña</span>
-            <input className="field" type="password" autoComplete="new-password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />
+            <input
+              id="backup-passphrase"
+              className="field"
+              type="password"
+              autoComplete="new-password"
+              value={passphrase}
+              aria-invalid={passphrase !== "" && problem !== "" ? true : undefined}
+              aria-describedby={passphrase !== "" && problem !== "" ? "backup-passphrase-error" : undefined}
+              onChange={(e) => setPassphrase(e.target.value)}
+            />
           </label>
           <label className="block">
             <span className="label">Repita la frase</span>
-            <input className="field" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            <input
+              id="backup-passphrase-confirm"
+              className="field"
+              type="password"
+              autoComplete="new-password"
+              value={confirm}
+              aria-invalid={passphrase !== "" && problem !== "" ? true : undefined}
+              aria-describedby={passphrase !== "" && problem !== "" ? "backup-passphrase-error" : undefined}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
           </label>
-          {passphrase !== "" && problem !== "" && <p className="text-[11px] text-muted">{problem}</p>}
-          <p className="rounded-md border border-warn/40 bg-warn/10 p-2 text-[11px]">Si pierde la frase, el respaldo no se puede abrir.</p>
+          {passphrase !== "" && problem !== "" && (
+            <p id="backup-passphrase-error" role="alert" className="flex items-start gap-1 text-[11px] text-bad">
+              <TriangleAlert size={12} className="mt-px shrink-0" aria-hidden="true" />
+              {problem}
+            </p>
+          )}
+          <p className="flex items-start gap-1 rounded-md border border-warn/40 bg-warn/10 p-2 text-[11px]">
+            <TriangleAlert size={12} className="mt-px shrink-0" aria-hidden="true" />
+            Si pierde la frase, el respaldo no se puede abrir.
+          </p>
         </div>
       ) : (
-        <p className="rounded-md border border-warn/40 bg-warn/10 p-2 text-[11px]">Sin frase, los nombres, RNC, correos y teléfonos se pueden leer dentro del archivo.</p>
+        <p className="flex items-start gap-1 rounded-md border border-warn/40 bg-warn/10 p-2 text-[11px]">
+          <TriangleAlert size={12} className="mt-px shrink-0" aria-hidden="true" />
+          Sin frase, los nombres, RNC, correos y teléfonos se pueden leer dentro del archivo.
+        </p>
       )}
       {state.kind === "preparing" && <Progress percent={state.percent} label={state.phase} />}
       {state.kind === "ready" && (
@@ -234,7 +263,7 @@ function ImportCard() {
         </>
       )}
       {summary && view.status !== "done" && (
-        <div ref={summaryRef} tabIndex={-1} className="flex flex-col gap-3 rounded-md bg-surface p-3 text-xs outline-none" aria-label="Resumen del respaldo">
+        <div ref={summaryRef} tabIndex={-1} role="region" aria-label="Resumen del respaldo" className="flex flex-col gap-3 rounded-md bg-surface p-3 text-xs outline-none">
           <p>
             Creado el {summary.createdAt ? formatDate(summary.createdAt) : "—"} con la versión {summary.appVersion}
             {summary.relation === "older" ? ". Es más antiguo: se actualizará al restaurar." : "."}

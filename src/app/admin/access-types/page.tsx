@@ -209,7 +209,11 @@ export default function AccessTypesPage() {
                   <Plus size={14} /> Nuevo tipo
                 </button>
               </div>
-              {types === null && !loadError && <p className="text-xs text-muted">Cargando...</p>}
+              {types === null && !loadError && (
+                <p role="status" className="text-xs text-muted">
+                  Cargando tipos de acceso...
+                </p>
+              )}
               {types !== null && types.length === 0 && <p className="text-xs text-muted">No hay tipos de acceso.</p>}
               {types !== null && types.length > 0 && (
                 <ul className="flex flex-col">

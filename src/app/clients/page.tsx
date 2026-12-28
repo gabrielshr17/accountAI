@@ -13,6 +13,7 @@ export default function DirectoryPage() {
   const [status, setStatus] = useState("");
   const me = useMe();
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     ApiClient.listClients()
@@ -20,7 +21,8 @@ export default function DirectoryPage() {
       .catch((e) => {
         console.error("directory load failed", e);
         setError("Servicio no disponible");
-      });
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   const admins = Array.from(new Set(clients.map((c) => c.company.localAdmin).filter(Boolean)));
@@ -51,7 +53,13 @@ export default function DirectoryPage() {
           </select>
         </div>
         <div className="rounded-2xl border border-line bg-card p-4 shadow-sm">
-          <ClientTable clients={visible} canViewCredentials={Boolean(me?.permissions.viewCredentials)} />
+          {loading ? (
+            <p role="status" className="p-6 text-center text-sm text-muted">
+              Cargando expedientes...
+            </p>
+          ) : (
+            <ClientTable clients={visible} canViewCredentials={Boolean(me?.permissions.viewCredentials)} />
+          )}
         </div>
       </main>
     </>

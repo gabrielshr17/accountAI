@@ -52,7 +52,7 @@ export function CardImage({ clientId, attachments, onOpenImages }: Props) {
         )}
       </button>
       {cards.length > 1 && (
-        <button type="button" className="self-start text-xs font-bold text-brand-light underline" onClick={onOpenImages}>
+        <button type="button" className="inline-flex min-h-11 items-center self-start text-xs font-bold text-brand-light underline" onClick={onOpenImages}>
           {cards.length} tarjetas anexas
         </button>
       )}

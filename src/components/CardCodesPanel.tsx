@@ -540,7 +540,7 @@ export function CardCodesPanel({ clientId, attachments, card, canEdit, onOpenIma
               )}
               {dirty && <p className="text-[11px] font-bold text-warn">Cambios sin guardar</p>}
               {!validation.valid && (
-                <p className="text-[11px] text-muted">
+                <p role="status" className="text-[11px] text-muted">
                   {validation.serialError ? `${validation.serialError}. ` : ""}
                   {Object.values(validation.flags).some((f) => f === "empty" || f === "invalid") ? "Complete los 40 códigos con 3 a 8 dígitos." : ""}
                 </p>

@@ -16,7 +16,7 @@ export function CustomAccessCard({ accessType, custom, onChange }: Props) {
     <section className="panel @container mb-4 min-w-0 break-inside-avoid" aria-label={accessType.name}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="section-bar">{accessType.name}</h2>
-        <PortalChip portal={accessType} />
+        {accessType.url ? <PortalChip portal={accessType} /> : null}
       </div>
       <div className="grid gap-3 @md:grid-cols-2">
         {accessType.fields.map((field) => {

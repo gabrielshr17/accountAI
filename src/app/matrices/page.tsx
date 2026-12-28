@@ -11,6 +11,7 @@ export default function MatricesPage() {
   const [clients, setClients] = useState<MatrixEntry[]>([]);
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     ApiClient.listMatrices()
@@ -18,7 +19,8 @@ export default function MatricesPage() {
       .catch((e) => {
         console.error("matrices load failed", e);
         setError("Servicio no disponible");
-      });
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   const q = query.trim().toLowerCase();
@@ -34,6 +36,14 @@ export default function MatricesPage() {
           <p role="alert" className="text-sm text-bad">
             {error}
           </p>
+        )}
+        {loading && (
+          <p role="status" className="text-sm text-muted">
+            Cargando matrices...
+          </p>
+        )}
+        {!loading && !error && visible.length === 0 && (
+          <p className="text-sm text-muted">No hay matrices que coincidan con el filtro.</p>
         )}
         <div className="grid gap-4 md:grid-cols-2">
           {visible.map((c) => (

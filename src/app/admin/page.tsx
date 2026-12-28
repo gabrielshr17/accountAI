@@ -176,6 +176,7 @@ export default function AdminPage() {
   const [filterUser, setFilterUser] = useState("");
   const [filterAction, setFilterAction] = useState("");
   const [temporaryStorage, setTemporaryStorage] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     ApiClient.getStorageStatus()
@@ -206,7 +207,8 @@ export default function AdminPage() {
       .catch((e) => {
         console.error("admin load failed", e);
         setError(e instanceof Error ? e.message : "Servicio no disponible");
-      });
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   async function run(action: () => Promise<unknown>): Promise<void> {
@@ -285,20 +287,32 @@ export default function AdminPage() {
               Nuevo usuario
             </button>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          {loading ? (
+            <p role="status" className="text-xs text-muted">
+              Cargando usuarios...
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
               <thead className="text-[11px] text-muted">
                 <tr>
-                  <th className="py-1 pr-3">Nombre</th>
-                  <th className="pr-3">Correo</th>
-                  <th className="pr-3">Rol</th>
-                  <th className="pr-3">Estado</th>
-                  <th className="pr-3">Clientes</th>
-                  <th className="pr-3">Último acceso</th>
-                  <th>Acciones</th>
+                  <th scope="col" className="py-1 pr-3">Nombre</th>
+                  <th scope="col" className="pr-3">Correo</th>
+                  <th scope="col" className="pr-3">Rol</th>
+                  <th scope="col" className="pr-3">Estado</th>
+                  <th scope="col" className="pr-3">Clientes</th>
+                  <th scope="col" className="pr-3">Último acceso</th>
+                  <th scope="col">Acciones</th>
                 </tr>
               </thead>
               <tbody>
+                {!error && users.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="py-2 text-muted">
+                      No hay usuarios.
+                    </td>
+                  </tr>
+                )}
                 {users.map((u) => (
                   <tr key={u.id} className="border-t border-line">
                     <td className="py-2 pr-3 font-bold">{u.name}</td>
@@ -335,7 +349,8 @@ export default function AdminPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          )}
         </section>
         {me?.role === "admin" && <BackupPanel />}
         <section className="panel">
@@ -362,14 +377,21 @@ export default function AdminPage() {
             <table className="w-full text-left text-[11px]">
               <thead className="text-muted">
                 <tr>
-                  <th className="py-1 pr-3">Fecha</th>
-                  <th className="pr-3">Usuario</th>
-                  <th className="pr-3">Acción</th>
-                  <th className="pr-3">Entidad</th>
-                  <th>Detalle</th>
+                  <th scope="col" className="py-1 pr-3">Fecha</th>
+                  <th scope="col" className="pr-3">Usuario</th>
+                  <th scope="col" className="pr-3">Acción</th>
+                  <th scope="col" className="pr-3">Entidad</th>
+                  <th scope="col">Detalle</th>
                 </tr>
               </thead>
               <tbody>
+                {!error && shownAudit.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-2 text-muted">
+                      No hay registros de auditoría.
+                    </td>
+                  </tr>
+                )}
                 {shownAudit.map((a) => (
                   <tr key={a.id} className="border-t border-line">
                     <td className="py-1.5 pr-3 font-mono">{new Date(a.at).toLocaleString("es-DO")}</td>

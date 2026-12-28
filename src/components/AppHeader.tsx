@@ -110,6 +110,8 @@ export function AppHeader() {
           <button
             className="relative flex h-11 w-11 items-center justify-center rounded-md bg-surface lg:h-9 lg:w-9"
             aria-label="Notificaciones"
+            aria-haspopup="true"
+            aria-expanded={menu === "bell"}
             onClick={() => setMenu(menu === "bell" ? null : "bell")}
           >
             <Bell size={14} />
@@ -120,8 +122,10 @@ export function AppHeader() {
             )}
           </button>
           <button
-            className="flex items-center gap-2.5 rounded-lg bg-surface px-3 py-1.5 text-left"
+            className="flex min-h-11 items-center gap-2.5 rounded-lg bg-surface px-3 py-1.5 text-left lg:min-h-0"
             aria-label="Menú de usuario"
+            aria-haspopup="true"
+            aria-expanded={menu === "user"}
             onClick={() => setMenu(menu === "user" ? null : "user")}
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white">{user ? initialsOf(user.name) : ".."}</span>

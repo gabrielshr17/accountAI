@@ -217,7 +217,7 @@ export function AttachmentsTab({ clientId, attachments, setAttachments, canManag
                 )}
               </div>
               {canDelete && (
-                <button className="icon-btn absolute right-2 top-2 rounded-md bg-canvas/70 text-bad" onClick={() => void remove(a)} aria-label="Eliminar">
+                <button className="icon-btn absolute right-2 top-2 rounded-md bg-canvas/70 text-bad" onClick={() => void remove(a)} aria-label={`Eliminar ${a.label ?? a.name}`}>
                   <Trash2 size={12} />
                 </button>
               )}

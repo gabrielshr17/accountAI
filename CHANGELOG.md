@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- En el móvil, la cédula y el teléfono de los socios ya no se enciman.
+- Las pantallas muestran que están cargando o que no hay datos, y los botones pequeños son más fáciles de tocar.
+
 ### Security
 
 - Actualizadas Next.js (16.3.7 a 16.5.3) y dependencias indirectas con avisos de seguridad; `npm audit` queda en cero vulnerabilidades.
