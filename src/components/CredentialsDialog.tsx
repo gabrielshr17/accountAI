@@ -1,15 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { ApiClient } from "@/lib/apiClient";
 import type { ClientView } from "@/lib/types";
 import { getPortal } from "@/lib/portals";
 import { SecretField } from "./SecretField";
+import { useDialogA11y } from "./useDialogA11y";
 
 export function CredentialsDialog({ clientId, onClose }: { clientId: string; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [client, setClient] = useState<ClientView | null>(null);
   const [error, setError] = useState("");
+
+  useDialogA11y(dialogRef, onClose);
 
   useEffect(() => {
     ApiClient.getClient(clientId)
@@ -24,10 +28,12 @@ export function CredentialsDialog({ clientId, onClose }: { clientId: string; onC
   const noop = () => undefined;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Credenciales" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="credentials-dialog-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[10px] border border-line bg-card p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="section-bar">Credenciales — {client?.name ?? "..."}</h2>
+          <h2 className="section-bar">
+            <span id="credentials-dialog-title">Credenciales</span> — {client?.name ?? "..."}
+          </h2>
           <button className="icon-btn" aria-label="Cerrar" onClick={onClose}>
             <X size={16} />
           </button>

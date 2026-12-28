@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Copy, Mail, MessageCircle, Send, X } from "lucide-react";
 import { ApiClient } from "@/lib/apiClient";
 import { monthLabel } from "@/lib/compliance";
 import type { ComplianceMessage } from "@/lib/types";
 import { useToast } from "./Toast";
+import { useDialogA11y } from "./useDialogA11y";
 
 interface DialogProps {
   clientId: string;
@@ -17,8 +18,11 @@ interface DialogProps {
 
 function SendDialog({ clientId, clientName, period, canLog, onClose }: DialogProps) {
   const toast = useToast();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<ComplianceMessage | null>(null);
   const [error, setError] = useState("");
+
+  useDialogA11y(dialogRef, onClose);
 
   useEffect(() => {
     ApiClient.getComplianceMessage(clientId, period)
@@ -41,17 +45,19 @@ function SendDialog({ clientId, clientName, period, canLog, onClose }: DialogPro
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`Enviar resumen a ${clientName}`}
+      aria-labelledby="compliance-send-dialog-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
       onClick={onClose}
     >
       <div className="flex max-h-full w-full max-w-sm flex-col gap-3 overflow-y-auto rounded-[10px] bg-card p-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="section-bar">
+            <h2 id="compliance-send-dialog-title" className="section-bar">
               <span className="truncate">Enviar resumen</span>
+              <span className="sr-only"> a {clientName}</span>
             </h2>
             <p className="mt-1 truncate text-[11px] text-muted">
               {clientName} · {monthLabel(period)}
