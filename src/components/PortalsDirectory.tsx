@@ -61,7 +61,7 @@ export function PortalsDirectory() {
           Cargando portales...
         </p>
       )}
-      {catalog !== null &&
+      {(catalog !== null || failed) &&
         GROUPS.map((group) => (
           <section key={group.key} className="flex flex-col gap-3" aria-labelledby={`portals-${group.key}`}>
             <h2 id={`portals-${group.key}`} className="text-sm font-bold text-muted">
