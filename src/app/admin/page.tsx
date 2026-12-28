@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Copy, KeyRound, ListChecks, LogOut, Pencil, Power, TriangleAlert, X } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { BackupPanel } from "@/components/BackupPanel";
 import { useToast } from "@/components/Toast";
+import { useDialogA11y } from "@/components/useDialogA11y";
 import { useMe } from "@/components/useMe";
 import { ApiClient } from "@/lib/apiClient";
 import { DEFAULT_PERMISSIONS, type AuditEntry, type ClientSummary, type Permissions, type UserDetail, type UserRole } from "@/lib/types";
@@ -79,6 +80,7 @@ function AccessFields({ form, setForm, clients }: { form: FormState; setForm: (n
 }
 
 function UserDialog({ user, clients, onClose, onSaved }: { user: UserDetail | null; clients: ClientSummary[]; onClose: () => void; onSaved: () => void }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<FormState>({
     name: user?.name ?? "",
     email: user?.email ?? "",
@@ -90,6 +92,8 @@ function UserDialog({ user, clients, onClose, onSaved }: { user: UserDetail | nu
   });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useDialogA11y(dialogRef, onClose);
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -109,9 +113,10 @@ function UserDialog({ user, clients, onClose, onSaved }: { user: UserDetail | nu
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={user ? "Editar usuario" : "Nuevo usuario"}
+      aria-labelledby="user-dialog-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
       onClick={onClose}
     >
@@ -121,7 +126,7 @@ function UserDialog({ user, clients, onClose, onSaved }: { user: UserDetail | nu
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="section-bar">{user ? "Editar usuario" : "Nuevo usuario"}</h2>
+          <h2 id="user-dialog-title" className="section-bar">{user ? "Editar usuario" : "Nuevo usuario"}</h2>
           <button type="button" className="icon-btn" aria-label="Cerrar" onClick={onClose}>
             <X size={16} />
           </button>

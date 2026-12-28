@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Clock, Minus, X, type LucideIcon } from "lucide-react";
 import { ApiClient } from "@/lib/apiClient";
 import { createCellAutosave, describeLoss, type CellField, type CellState } from "@/lib/cellAutosave";
 import { formatDate, monthLabel } from "@/lib/compliance";
 import { MAX_NOTE_LENGTH, MAX_REFERENCE_LENGTH } from "@/lib/complianceConfig";
 import type { ComplianceCell, ComplianceStoredStatus, ObligationId } from "@/lib/types";
+import { useDialogA11y } from "./useDialogA11y";
 
 const STATUS_OPTIONS: { value: ComplianceStoredStatus; label: string; icon: LucideIcon }[] = [
   { value: "PENDIENTE", label: "Pendiente", icon: Clock },
@@ -53,6 +54,7 @@ export function ComplianceCellDialog({ clientId, clientName, period, today, obli
   const [fieldError, setFieldError] = useState<FieldError | null>(null);
   const [saving, setSaving] = useState(false);
   const closing = useRef(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   async function close(): Promise<void> {
     if (closing.current) return;
@@ -70,13 +72,7 @@ export function ComplianceCellDialog({ clientId, clientName, period, today, obli
     else onClose();
   }
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") void close();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  });
+  useDialogA11y(dialogRef, () => void close());
 
   async function apply(next: ComplianceStoredStatus): Promise<void> {
     setError("");
@@ -130,18 +126,22 @@ export function ComplianceCellDialog({ clientId, clientName, period, today, obli
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`${obligation.label} ${clientName}`}
+      aria-labelledby="compliance-cell-dialog-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
       onClick={() => void close()}
     >
       <div className="flex w-full max-w-sm flex-col gap-3 rounded-[10px] bg-card p-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="section-bar">
+            <h2 id="compliance-cell-dialog-title" className="section-bar">
               <span className="truncate">
-                {obligation.label} · {clientName}
+                {obligation.label}
+                <span className="sr-only"> </span>
+                <span aria-hidden="true"> · </span>
+                {clientName}
               </span>
             </h2>
             <p className="mt-1 text-[11px] text-muted">

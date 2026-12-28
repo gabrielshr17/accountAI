@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { ShieldAlert } from "lucide-react";
 import { formatChange } from "@/lib/accessTypeForm";
 import type { AccessTypeChange } from "@/lib/types";
+import { useDialogA11y } from "./useDialogA11y";
 
 interface Props {
   typeName: string;
@@ -15,49 +16,11 @@ interface Props {
   onCancel: () => void;
 }
 
-const FOCUSABLE = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
-
 export function ConfirmBuiltinEditDialog({ typeName, changes, busy, error, notice, onConfirm, onCancel }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
-  const cancelRef = useRef(onCancel);
 
-  useEffect(() => {
-    cancelRef.current = onCancel;
-  }, [onCancel]);
-
-  useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    cancelButton.current?.focus();
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        cancelRef.current();
-        return;
-      }
-      if (event.key !== "Tab" || !panel.current) return;
-      const items = Array.from(panel.current.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-      if (!panel.current.contains(active)) {
-        event.preventDefault();
-        first.focus();
-      } else if (event.shiftKey && active === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && active === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      opener?.focus();
-    };
-  }, []);
+  useDialogA11y(panel, onCancel, cancelButton);
 
   const rows = changes.map(formatChange);
 

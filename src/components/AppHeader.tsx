@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Bell, CalendarCheck, ChevronDown, LogOut, ShieldCheck, X } from "lucide-react";
 import { ApiClient } from "@/lib/apiClient";
 import type { ClientSummary, SessionUser } from "@/lib/types";
 import { HeaderSearch } from "./HeaderSearch";
 import { Logo } from "./Logo";
+import { useDialogA11y } from "./useDialogA11y";
 
 function initialsOf(name: string): string {
   return name
@@ -21,10 +22,13 @@ function initialsOf(name: string): string {
 
 function PasswordDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useDialogA11y(dialogRef, onClose);
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -40,10 +44,10 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Cambiar contraseña" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="password-dialog-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
       <form onSubmit={(e) => void submit(e)} className="flex w-full max-w-sm flex-col gap-3 rounded-[10px] bg-card p-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h2 className="section-bar">Cambiar contraseña</h2>
+          <h2 id="password-dialog-title" className="section-bar">Cambiar contraseña</h2>
           <button type="button" className="icon-btn" aria-label="Cerrar" onClick={onClose}>
             <X size={16} />
           </button>
