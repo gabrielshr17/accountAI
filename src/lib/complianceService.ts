@@ -222,7 +222,7 @@ export function setCellAs(user: Actor, clientId: string, body: unknown, now: Dat
   const db = getDb();
   const previous = db.prepare("SELECT status FROM compliance_records WHERE client_id = ? AND period = ? AND obligation = ?").get(clientId, fields.period, fields.obligation) as
     { status: ComplianceStoredStatus } | undefined;
-  const updatedAt = new Date().toISOString();
+  const updatedAt = now.toISOString();
   db.prepare(
     `INSERT INTO compliance_records (client_id, period, obligation, status, sent_at, reference, note, marked_by_user_id, marked_by_email, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)

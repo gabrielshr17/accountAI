@@ -47,6 +47,12 @@ export async function uploadInChunks(options: UploadOptions): Promise<void> {
     const chunk = file.slice(offset, Math.min(offset + chunkBytes, file.size));
     try {
       const result = await send(offset, chunk, signal);
+      if (!Number.isSafeInteger(result.received) || result.received <= offset || result.received > file.size) {
+        if (attempts >= MAX_RETRIES) throw new Error("El servidor no avanzó la recepción del archivo");
+        attempts += 1;
+        await wait(RETRY_DELAY_MS * attempts);
+        continue;
+      }
       offset = result.received;
       attempts = 0;
       onProgress?.(offset, file.size);

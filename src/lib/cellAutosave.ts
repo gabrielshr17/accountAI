@@ -68,6 +68,14 @@ function messageOf(error: unknown): string {
   return error instanceof Error && error.message ? error.message : UNAVAILABLE;
 }
 
+function isRealDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 export function createCellAutosave(options: CellAutosaveOptions): CellAutosave {
   const { save, period, obligation, today, serialize = true } = options;
   let confirmed: CellState = { ...options.initial };
@@ -117,7 +125,7 @@ export function createCellAutosave(options: CellAutosaveOptions): CellAutosave {
       enqueue(async () => {
         if (!hasField(confirmed.status, field)) return UNCHANGED;
         if (field === "sentAt") {
-          if (!DATE_PATTERN.test(value) || value < `${period}-01` || value > today || value === confirmed.sentAt) return UNCHANGED;
+          if (!DATE_PATTERN.test(value) || !isRealDate(value) || value < `${period}-01` || value > today || value === confirmed.sentAt) return UNCHANGED;
           return commit({ ...confirmed, sentAt: value });
         }
         const trimmed = value.trim();

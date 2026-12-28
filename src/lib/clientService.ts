@@ -11,6 +11,7 @@ import type {
   Attachment,
   AttachmentKind,
   CertificateFile,
+  Company,
   ClientInput,
   ClientRecord,
   ClientStatus,
@@ -58,6 +59,37 @@ function normalizeStoredCustom(raw: unknown): Record<string, Record<string, stri
 
 function badInput(message: string): ServiceError {
   return new ServiceError(message, 400);
+}
+
+function asText(value: unknown): string {
+  return typeof value === "string" ? value : value === null || value === undefined ? "" : String(value);
+}
+
+function asStringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+}
+
+function normalizeCompany(raw: unknown): Company {
+  const source: Record<string, unknown> = isPlainObject(raw) ? raw : {};
+  const partners = Array.isArray(source.partners)
+    ? source.partners.filter(isPlainObject).map((partner) => ({
+        name: asText(partner.name),
+        role: asText(partner.role),
+        cedula: asText(partner.cedula),
+        phone: asText(partner.phone),
+      }))
+    : [];
+  return {
+    activity: asText(source.activity),
+    localAdmin: asText(source.localAdmin),
+    address: asText(source.address),
+    branches: asStringList(source.branches),
+    phones: asStringList(source.phones),
+    emails: asStringList(source.emails),
+    website: asText(source.website),
+    representativeCedula: asText(source.representativeCedula),
+    partners,
+  };
 }
 
 function parseCustomInput(raw: unknown): Record<string, Record<string, string>> {
@@ -199,7 +231,7 @@ function validate(input: ClientInput, currentId?: string, current?: ClientRecord
     card: { ...defaultCard, ...keptOldFields, ...sentOldFields, serial: kept.serial, codes: kept.codes, sourceAttachmentId: kept.sourceAttachmentId },
     custom,
   };
-  return { rnc, name, status: input.status, company: input.company, credentials };
+  return { rnc, name, status: input.status, company: normalizeCompany(input.company), credentials };
 }
 
 export function createClient(input: ClientInput): ClientRecord {
